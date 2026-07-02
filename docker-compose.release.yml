@@ -1,0 +1,21 @@
+x-common-volumes: &common-volumes
+  - ./config.toml:/videoforge/config.toml
+  - ./storage:/videoforge/storage
+
+services:
+  webui:
+    image: ghcr.io/nguyenminhduc9988/videoforge:latest
+    container_name: "videoforge-webui"
+    ports:
+      - "127.0.0.1:8501:8501"
+    command: [ "streamlit", "run", "./webui/Main.py", "--server.address=0.0.0.0", "--server.port=8501", "--browser.serverAddress=127.0.0.1", "--server.enableCORS=True", "--browser.gatherUsageStats=False", "--server.showEmailPrompt=False" ]
+    volumes: *common-volumes
+    restart: always
+  api:
+    image: ghcr.io/nguyenminhduc9988/videoforge:latest
+    container_name: "videoforge-api"
+    ports:
+      - "127.0.0.1:8080:8080"
+    command: [ "python3", "main.py" ]
+    volumes: *common-volumes
+    restart: always
